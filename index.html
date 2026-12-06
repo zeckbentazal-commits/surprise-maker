@@ -197,3 +197,81 @@
                 document.getElementById("occasion-badge").textContent = "💖 SPECIAL NOTE FOR YOU 💖";
                 document.getElementById("display-sender").textContent = "💌 From " + nameLabel + " 💌";
                 document.getElementById("hero-emoji").textContent = "💖";
+
+                document.getElementById("display-message").textContent = customMsg ||
+                    "Just wanted to remind you that you're one of my favorite people. Hope this little surprise made you smile today! ✨";
+                particleEmoji = "💖";
+            } else if (theme === "custom") {
+                document.body.style.background = "linear-gradient(135deg, #1e272e, #2f3640)";
+                document.getElementById("gate-icon").textContent = "🎁";
+                document.getElementById("occasion-badge").textContent = "✨ SECRET MESSAGE ✨";
+                document.getElementById("display-sender").textContent = "✨ " + nameLabel + " ✨";
+                document.getElementById("hero-emoji").textContent = "🎊";
+                document.getElementById("display-message").textContent = customMsg || "Wishing you an amazing day ahead!";
+                particleEmoji = "✨";
+            }
+        }
+
+        function openGate() {
+            let gate = document.getElementById("gate-screen");
+            document.getElementById("gate-content").style.display = "none";
+            gate.classList.add("gate-open");
+
+            document.getElementById("main-card").style.display = "block";
+            if (typeof confetti === "function") {
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            }
+            startFallingParticles();
+
+            setTimeout(function() {
+                gate.style.display = "none";
+            }, 900);
+        }
+
+        function startFallingParticles() {
+            setInterval(function() {
+                let item = document.createElement("div");
+                item.className = "falling-item";
+                item.textContent = particleEmoji;
+                item.style.left = Math.random() * 95 + "vw";
+                item.style.animationDuration = (Math.random() * 3 + 3) + "s";
+                document.body.appendChild(item);
+                setTimeout(function() { item.remove(); }, 6000);
+            }, 450);
+        }
+
+        function createNewLink() {
+            let myName = document.getElementById("name-input").value.trim();
+            let theme = document.getElementById("theme-select").value;
+            let customMsg = document.getElementById("msg-input").value.trim();
+
+            if (!myName) {
+                alert("Please enter your name first!");
+                return;
+            }
+
+            let base = window.location.origin + window.location.pathname;
+            let newUrl = base + "?n=" + encodeURIComponent(myName) + "&t=" + theme;
+            if (customMsg) {
+                newUrl += "&m=" + encodeURIComponent(customMsg);
+            }
+            window.location.href = newUrl;
+        }
+
+        function shareCurrentLink() {
+            let shareData = {
+                title: "Special Surprise Message 💌",
+                text: document.getElementById("tease-text").textContent + " Open it 👇",
+                url: window.location.href
+            };
+            if (navigator.share) {
+                navigator.share(shareData);
+            } else {
+                navigator.clipboard.writeText(window.location.href);
+                alert("Link copied! Paste it on Messenger or Facebook to send.");
+            }
+        }
+    </script>
+</body>
+</html>
+
