@@ -201,3 +201,54 @@
         function blowOutCake() {
             document.getElementById("cake-emoji").textContent = "🍰";
             document.getElementById("cake-hint").textContent = "Wish made! Happy Birthday!";
+
+            revealMessageWithConfetti();
+        }
+
+        function initScratchCard() {
+            let canvas = document.getElementById("scratch-canvas");
+            let ctx = canvas.getContext("2d");
+            let isDrawing = false;
+
+            ctx.fillStyle = "#b2bec3";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#2d3436";
+            ctx.font = "bold 18px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("✨ SCRATCH HERE ✨", canvas.width / 2, canvas.height / 2 + 6);
+
+            function scratch(x, y) {
+                ctx.globalCompositeOperation = "destination-out";
+                ctx.beginPath();
+                ctx.arc(x, y, 22, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            canvas.addEventListener("touchstart", function() { isDrawing = true; });
+            canvas.addEventListener("touchend", function() { isDrawing = false; });
+            canvas.addEventListener("touchmove", function(e) {
+                if (!isDrawing) return;
+                e.preventDefault();
+                let rect = canvas.getBoundingClientRect();
+                let touch = e.touches[0];
+                scratch(touch.clientX - rect.left, touch.clientY - rect.top);
+            });
+            canvas.addEventListener("mousedown", function() { isDrawing = true; });
+            canvas.addEventListener("mouseup", function() { isDrawing = false; });
+            canvas.addEventListener("mousemove", function(e) {
+                if (!isDrawing) return;
+                let rect = canvas.getBoundingClientRect();
+                scratch(e.clientX - rect.left, e.clientY - rect.top);
+            });
+        }
+
+        function revealMessageWithConfetti() {
+            document.getElementById("final-message-card").classList.remove("hidden");
+            if (typeof confetti === "function") {
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            }
+        }
+    </script>
+</body>
+</html>
+
