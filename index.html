@@ -9,269 +9,286 @@
         * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
         body {
             margin: 0; min-height: 100vh; overflow-x: hidden;
-            background: linear-gradient(135deg, #1a0b2e, #3b185f);
-            color: #fff; text-align: center;
+            background: #ffffff; color: #222; text-align: center;
+            transition: background 0.5s ease;
         }
 
-        /* --- SLIDING CURTAIN GATE (Like gate1 / gate2) --- */
+        /* --- SCROLLING SIDE BORDERS (Left & Right Columns) --- */
+        .side-border {
+            position: fixed; top: 0; bottom: 0; width: 34px; z-index: 20;
+            overflow: hidden; pointer-events: none; font-size: 22px;
+            line-height: 42px; user-select: none;
+        }
+        .side-left { left: 2px; }
+        .side-right { right: 2px; }
+        .marquee-track { display: flex; flex-direction: column; animation: scrollDown 12s linear infinite; }
+        .side-right .marquee-track { animation-direction: reverse; }
+        @keyframes scrollDown { 0% { transform: translateY(-50%); } 100% { transform: translateY(0%); } }
+
+        /* --- SLIDING CURTAIN GATE --- */
         #gate-screen {
             position: fixed; inset: 0; z-index: 50;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            padding: 20px; transition: opacity 0.6s ease;
+            padding: 20px;
         }
         .curtain {
             position: fixed; top: 0; bottom: 0; width: 50%;
             background: linear-gradient(180deg, #b31217, #e52d27);
             z-index: -1; transition: transform 0.9s cubic-bezier(0.77, 0, 0.175, 1);
-            box-shadow: inset 0 0 40px rgba(0,0,0,0.4);
         }
         .curtain-left { left: 0; border-right: 3px solid #ffd700; }
         .curtain-right { right: 0; border-left: 3px solid #ffd700; }
         .gate-open .curtain-left { transform: translateX(-100%); }
         .gate-open .curtain-right { transform: translateX(100%); }
-
-        .sender-tease {
-            font-size: 1.5rem; font-weight: 800; color: #ffeaa7;
-            text-shadow: 0 3px 10px rgba(0,0,0,0.5); margin-bottom: 10px;
-        }
-        .touch-hint { font-size: 1.1rem; font-weight: bold; animation: bounce 1s infinite; }
-        .bell-btn {
-            font-size: 95px; cursor: pointer; user-select: none;
-            filter: drop-shadow(0 8px 16px rgba(0,0,0,0.4));
-            animation: swing 1.4s ease-in-out infinite; margin-top: 10px;
-        }
-
-        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-        @keyframes swing { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+        .sender-tease { font-size: 1.5rem; font-weight: 900; color: #ffeaa7; text-shadow: 0 3px 10px rgba(0,0,0,0.6); margin-bottom: 12px; }
+        .bell-btn { font-size: 95px; cursor: pointer; animation: swing 1.2s ease-in-out infinite; }
+        @keyframes swing { 0%, 100% { transform: rotate(-12deg) scale(1); } 50% { transform: rotate(12deg) scale(1.1); } }
 
         /* --- MAIN REVEALED CARD --- */
-        #main-card {
-            max-width: 440px; margin: 0 auto; padding: 25px 18px 110px;
-            display: none; animation: fadeIn 0.8s ease;
-        }
-        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        #main-card { max-width: 420px; margin: 0 auto; padding: 20px 38px 125px; display: none; }
 
-        .hero-name {
-            font-size: 2rem; font-weight: 900; margin: 10px 0;
-            background: linear-gradient(to right, #ffeaa7, #fdcb6e, #ff7675);
+        /* Rainbow Shimmering Text */
+        .rainbow-text {
+            font-size: 2.2rem; font-weight: 900; margin: 5px 0; text-transform: uppercase;
+            background: linear-gradient(90deg, #ff0000, #ff7f00, #ffd700, #00c853, #2979ff, #aa00ff, #ff0000);
+            background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: shine 3s linear infinite, pulseScale 2s ease-in-out infinite;
+        }
+        .glitter-sub {
+            font-size: 1.5rem; font-weight: 800; margin: 6px 0;
+            background: linear-gradient(45deg, #d63031, #e17055, #fdcb6e, #d63031);
+            background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: shine 2.5s linear infinite;
+        }
+        @keyframes shine { to { background-position: 200% center; } }
+        @keyframes pulseScale { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+        .countdown-box {
+            font-size: 1.1rem; font-weight: 800; color: #b31217;
+            margin: 12px 0; padding: 8px; border-radius: 12px;
+            background: #fff5f5; border: 1.5px dashed #ff7675;
+        }
+
+        .hero-banner {
+            font-size: 2.4rem; font-weight: 900; line-height: 1.1; margin: 14px 0;
+            background: linear-gradient(90deg, #e74c3c, #f1c40f, #2ecc71, #3498db, #9b59b6);
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            text-shadow: 0 4px 15px rgba(253, 203, 110, 0.25);
+            animation: floatY 2.5s ease-in-out infinite;
         }
-        .wishing-tag {
-            display: inline-block; background: rgba(255,255,255,0.15);
-            padding: 6px 16px; border-radius: 20px; font-size: 0.9rem;
-            font-weight: bold; letter-spacing: 1px; margin-bottom: 15px;
-        }
-        .big-icon { font-size: 80px; margin: 10px 0; display: block; }
+        @keyframes floatY { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+        /* Dancing Characters Row */
+        .dancers { display: flex; justify-content: center; gap: 18px; font-size: 75px; margin: 12px 0; }
+        .dancer-1 { animation: wobble 1.5s ease-in-out infinite; }
+        .dancer-2 { animation: wobble 1.5s ease-in-out infinite reverse; }
+        @keyframes wobble { 0%, 100% { transform: rotate(-8deg) translateY(0); } 50% { transform: rotate(8deg) translateY(-10px); } }
+
         .poem-box {
-            background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(8px);
-            border: 2px solid rgba(255, 215, 0, 0.45); border-radius: 20px;
-            padding: 22px 18px; margin: 18px 0; font-size: 1.15rem; line-height: 1.65;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+            background: linear-gradient(135deg, #fff9e6, #fff0f6);
+            border: 2.5px solid #ffd700; border-radius: 18px;
+            padding: 18px; margin: 15px 0; font-size: 1.08rem; font-weight: 600;
+            line-height: 1.6; color: #2d3436; box-shadow: 0 8px 20px rgba(0,0,0,0.08);
         }
 
-        /* --- FALLING PARTICLES --- */
-        .falling-item {
-            position: fixed; top: -40px; font-size: 22px; pointer-events: none;
-            z-index: 40; animation: fall linear forwards;
-        }
+        .falling-item { position: fixed; top: -40px; font-size: 22px; pointer-events: none; z-index: 30; animation: fall linear forwards; }
         @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
 
-        /* --- STICKY VIRAL BOTTOM BAR (Like "Enter your name -> GO") --- */
+        /* --- RED & GREEN VIRAL BOTTOM BAR (Matching Screenshot) --- */
         .bottom-bar {
             position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
-            background: #111; padding: 10px 12px; border-top: 2px solid #ffd700;
+            background: rgba(255,255,255,0.95); padding: 8px 10px;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.12);
             display: flex; flex-direction: column; gap: 6px;
         }
-        .bar-row { display: flex; gap: 6px; max-width: 460px; margin: 0 auto; width: 100%; }
-        .bottom-bar input, .bottom-bar select {
-            padding: 10px; border-radius: 10px; border: none; font-size: 0.95rem; outline: none;
+        .bar-row { display: flex; gap: 6px; max-width: 440px; margin: 0 auto; width: 100%; }
+        .red-input {
+            flex: 1; background: #e52d27; color: #fff; border: 2px solid #2980b9;
+            border-radius: 12px; padding: 11px 14px; font-size: 1rem; font-weight: bold; outline: none;
         }
-        .bottom-bar input { flex: 1; }
+        .red-input::placeholder { color: #ffeaa7; }
         .go-btn {
-            background: linear-gradient(45deg, #f1c40f, #e67e22); color: #000;
-            border: none; border-radius: 10px; padding: 0 16px; font-weight: 900;
-            font-size: 1rem; cursor: pointer; white-space: nowrap;
+            background: #27ae60; color: #fff; border: none; border-radius: 12px;
+            padding: 0 18px; font-weight: 900; font-size: 1.1rem; cursor: pointer;
+            animation: pulseScale 1.2s infinite;
         }
-        .share-btn {
-            background: #25D366; color: #fff; border: none; border-radius: 10px;
-            padding: 10px; font-weight: bold; font-size: 0.95rem; cursor: pointer; width: 100%;
-        }
+        .mini-select, .mini-msg { padding: 8px; border-radius: 10px; border: 1.5px solid #dfe6e9; font-size: 0.9rem; }
+        .mini-msg { flex: 1; }
+        .share-btn { background: #25D366; color: #fff; border: none; border-radius: 12px; padding: 12px; font-weight: bold; font-size: 1rem; width: 100%; cursor: pointer; }
     </style>
 </head>
 <body>
+
+    <div class="side-border side-left"><div class="marquee-track" id="track-left"></div></div>
+    <div class="side-border side-right"><div class="marquee-track" id="track-right"></div></div>
 
     <div id="gate-screen">
         <div class="curtain curtain-left"></div>
         <div class="curtain curtain-right"></div>
         <div id="gate-content">
-            <div class="sender-tease" id="tease-text">Someone sent you a special surprise message 💌</div>
-            <div class="touch-hint">👇 Touch this 👇</div>
+            <div class="sender-tease" id="tease-text">Someone sent you a special surprise 💌</div>
+            <div style="color:#fff; font-weight:bold;">👇 Touch this 👇</div>
             <div class="bell-btn" id="gate-icon" onclick="openGate()">🔔</div>
         </div>
     </div>
 
     <div id="main-card">
-        <div class="wishing-tag" id="occasion-badge">✨ SPECIAL SURPRISE ✨</div>
-        <div class="hero-name" id="display-sender">Your Friend</div>
-        <span class="big-icon" id="hero-emoji">🎄</span>
+        <div class="rainbow-text" id="display-sender">YOUR FRIEND</div>
+        <div class="glitter-sub" id="sub-heading">Wishing You In Advance</div>
+        <div class="countdown-box" id="countdown">Loading timer...</div>
 
-        <div class="poem-box" id="display-message">
-            🎄 Sending prayers and hearty greetings to you! 🎅<br><br>
-            🎁 May you receive the most special blessings and happiness today and always! ✨
+        <div class="hero-banner" id="hero-title">🎄 Merry Christmas 🎅</div>
+
+        <div class="dancers">
+            <span class="dancer-1" id="char-1">⛄</span>
+            <span class="dancer-2" id="char-2">🎅</span>
         </div>
 
-        <button class="share-btn" onclick="shareCurrentLink()">📲 Share This Link With Friends</button>
+        <div class="poem-box" id="display-message">
+            🎄 Sending prayers and hearty Christmas greetings to you 🎅<br><br>
+            🎁 May you receive the most special blessings during this season ✨
+        </div>
+
+        <button class="share-btn" onclick="shareCurrentLink()">📲 Share This on Messenger</button>
     </div>
 
     <div class="bottom-bar">
         <div class="bar-row">
-            <select id="theme-select">
+            <select class="mini-select" id="theme-select">
                 <option value="xmas">🎄 Christmas</option>
                 <option value="bday">🎂 Birthday</option>
-                <option value="love">💌 Sweet / Crush</option>
-                <option value="custom">✨ Custom Note</option>
+                <option value="love">💖 Sweet / Love</option>
             </select>
-            <input type="text" id="name-input" placeholder="👉 Enter your name...">
-            <button class="go-btn" onclick="createNewLink()">👉 GO</button>
+            <input type="text" class="mini-msg" id="msg-input" placeholder="Optional custom message...">
         </div>
-        <div class="bar-row" id="custom-msg-row" style="display:none;">
-            <input type="text" id="msg-input" placeholder="Write your custom message here...">
+        <div class="bar-row">
+            <input type="text" class="red-input" id="name-input" placeholder="👉 Enter Your Name here..">
+            <button class="go-btn" onclick="createNewLink()">👉 GO</button>
         </div>
     </div>
 
     <script>
-        let currentTheme = "xmas";
         let particleEmoji = "❄️";
+        let borderIcons = ["🎄", "🎅", "🎁", "⛄", "🔔", "❄️", "⭐", "🦌"];
 
-        // Show custom message box only if "Custom Note" or "Sweet" is picked
-        document.getElementById("theme-select").addEventListener("change", function() {
-            let val = this.value;
-            document.getElementById("custom-msg-row").style.display = (val === "custom" || val === "love") ? "flex" : "none";
-        });
-
-        // Load data from URL (?n=Name&t=xmas&m=Message)
         window.onload = function() {
             let params = new URLSearchParams(window.location.search);
-            let sender = params.get("n");
-            let theme = params.get("t");
-            let customMsg = params.get("m");
+            let sender = params.get("n") || "KEN";
+            let theme = params.get("t") || "xmas";
+            let msg = params.get("m");
 
-            if (sender) {
-                document.getElementById("tease-text").textContent = sender + " sent you a special surprise message 💌";
-                document.getElementById("display-sender").textContent = "🎅 " + sender + " 🎅";
-            }
+            document.getElementById("tease-text").textContent = sender + " sent you a special surprise 💌";
+            document.getElementById("display-sender").textContent = sender;
 
-            if (theme) {
-                currentTheme = theme;
-                applyTheme(theme, sender, customMsg);
+            if (theme === "bday") {
+                document.getElementById("gate-icon").textContent = "🎂";
+                document.getElementById("sub-heading").textContent = "Special Birthday Wishes";
+                document.getElementById("hero-title").textContent = "🎂 Happy Birthday 🎉";
+                document.getElementById("char-1").textContent = "🎈";
+                document.getElementById("char-2").textContent = "🥳";
+                document.getElementById("countdown").textContent = "🎉 Today is all about celebrating YOU! 🎉";
+                document.getElementById("display-message").textContent = msg || "Wishing you a day full of laughter, good food, and zero stress! 🥳✨";
+                particleEmoji = "🎈";
+                borderIcons = ["🎂", "🎈", "🎁", "🎉", "🥳", "✨", "🍰", "🎊"];
+
+            } else if (theme === "love") {
+                document.getElementById("gate-icon").textContent = "💌";
+                document.getElementById("sub-heading").textContent = "A Sweet Note For You";
+                document.getElementById("hero-title").textContent = "💖 Thinking of You 💖";
+                document.getElementById("char-1").textContent = "🧸";
+                document.getElementById("char-2").textContent = "💐";
+                document.getElementById("countdown").textContent = "💌 Sent with lots of good vibes 💌";
+                document.getElementById("display-message").textContent = msg || "Just wanted to remind you how awesome you are. Hope this made you smile! ✨";
+                particleEmoji = "💖";
+                borderIcons = ["💖", "💌", "🌹", "🧸", "✨", "💕", "🎀", "🍫"];
+            } else {
+                if (msg) {
+                    document.getElementById("display-message").textContent = msg;
+                }
+                startXmasCountdown();
             }
+            fillSideBorders();
         };
 
-        function applyTheme(theme, sender, customMsg) {
-            let nameLabel = sender ? sender : "Your Friend";
-            if (theme === "xmas") {
-                document.body.style.background = "linear-gradient(135deg, #0f3d2e, #1e6b52)";
-                document.getElementById("gate-icon").textContent = "🔔";
-                document.getElementById("occasion-badge").textContent = "🎄 MERRY CHRISTMAS IN ADVANCE 🎄";
-                document.getElementById("display-sender").textContent = "🎅 " + nameLabel + " 🎅";
-                document.getElementById("hero-emoji").textContent = "🎄";
-                document.getElementById("display-message").innerHTML =
-                    "🎄 Sending prayers and hearty Christmas greetings to you! 🎅<br><br>" +
-                    "🎁 May you receive the most special of God's blessings during this Christmas season! ✨<br><br>" +
-                    "<strong>¡ 🎄 Merry Christmas 🎄 !</strong>";
-                particleEmoji = "❄️";
-            } else if (theme === "bday") {
-                document.body.style.background = "linear-gradient(135deg, #2c1e4a, #6c5ce7)";
-                document.getElementById("gate-icon").textContent = "🎁";
-                document.getElementById("occasion-badge").textContent = "🎂 HAPPY BIRTHDAY WISHES 🎂";
-                document.getElementById("display-sender").textContent = "🎉 From " + nameLabel + " 🎉";
-                document.getElementById("hero-emoji").textContent = "🎂";
-                document.getElementById("display-message").innerHTML =
-                    "🎂 Wishing you the happiest birthday filled with laughter, good food, and zero stress! 🎉<br><br>" +
-                    "✨ May all your wishes come true this year! 🥳";
-                particleEmoji = "🎈";
-            } else if (theme === "love") {
-                document.body.style.background = "linear-gradient(135deg, #4a0e2e, #9b1b5a)";
-                document.getElementById("gate-icon").textContent = "💌";
-                document.getElementById("occasion-badge").textContent = "💖 SPECIAL NOTE FOR YOU 💖";
-                document.getElementById("display-sender").textContent = "💌 From " + nameLabel + " 💌";
-                document.getElementById("hero-emoji").textContent = "💖";
-
-                document.getElementById("display-message").textContent = customMsg ||
-                    "Just wanted to remind you that you're one of my favorite people. Hope this little surprise made you smile today! ✨";
-                particleEmoji = "💖";
-            } else if (theme === "custom") {
-                document.body.style.background = "linear-gradient(135deg, #1e272e, #2f3640)";
-                document.getElementById("gate-icon").textContent = "🎁";
-                document.getElementById("occasion-badge").textContent = "✨ SECRET MESSAGE ✨";
-                document.getElementById("display-sender").textContent = "✨ " + nameLabel + " ✨";
-                document.getElementById("hero-emoji").textContent = "🎊";
-                document.getElementById("display-message").textContent = customMsg || "Wishing you an amazing day ahead!";
-                particleEmoji = "✨";
+        function fillSideBorders() {
+            let strip = "";
+            for (let i = 0; i < 4; i++) {
+                borderIcons.forEach(function(ic) {
+                    strip += "<span>" + ic + "</span>";
+                });
             }
+            document.getElementById("track-left").innerHTML = strip;
+            document.getElementById("track-right").innerHTML = strip;
+        }
+
+        function startXmasCountdown() {
+            function updateTimer() {
+                let now = new Date();
+                let xmas = new Date(now.getFullYear(), 11, 25);
+                if (now > xmas) {
+                    xmas.setFullYear(now.getFullYear() + 1);
+                }
+                let diff = xmas - now;
+                let d = Math.floor(diff / (1000 * 60 * 60 * 24));
+                let h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                let m = Math.floor((diff / 1000 / 60) % 60);
+                let s = Math.floor((diff / 1000) % 60);
+                document.getElementById("countdown").textContent = d + " days, " + h + " hrs, " + m + " min, " + s + " sec before";
+            }
+            updateTimer();
+            setInterval(updateTimer, 1000);
         }
 
         function openGate() {
-            let gate = document.getElementById("gate-screen");
             document.getElementById("gate-content").style.display = "none";
-            gate.classList.add("gate-open");
-
+            document.getElementById("gate-screen").classList.add("gate-open");
             document.getElementById("main-card").style.display = "block";
+
             if (typeof confetti === "function") {
-                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+                confetti({ particleCount: 110, spread: 75, origin: { y: 0.6 } });
             }
-            startFallingParticles();
+
+            setInterval(function() {
+                let el = document.createElement("div");
+                el.className = "falling-item";
+                el.textContent = particleEmoji;
+                el.style.left = Math.random() * 90 + "vw";
+                el.style.animationDuration = (Math.random() * 3 + 3) + "s";
+                document.body.appendChild(el);
+                setTimeout(function() { el.remove(); }, 6000);
+            }, 400);
 
             setTimeout(function() {
-                gate.style.display = "none";
+                document.getElementById("gate-screen").style.display = "none";
             }, 900);
         }
 
-        function startFallingParticles() {
-            setInterval(function() {
-                let item = document.createElement("div");
-                item.className = "falling-item";
-                item.textContent = particleEmoji;
-                item.style.left = Math.random() * 95 + "vw";
-                item.style.animationDuration = (Math.random() * 3 + 3) + "s";
-                document.body.appendChild(item);
-                setTimeout(function() { item.remove(); }, 6000);
-            }, 450);
-        }
-
         function createNewLink() {
-            let myName = document.getElementById("name-input").value.trim();
-            let theme = document.getElementById("theme-select").value;
-            let customMsg = document.getElementById("msg-input").value.trim();
-
-            if (!myName) {
+            let name = document.getElementById("name-input").value.trim();
+            if (!name) {
                 alert("Please enter your name first!");
                 return;
             }
-
-            let base = window.location.origin + window.location.pathname;
-            let newUrl = base + "?n=" + encodeURIComponent(myName) + "&t=" + theme;
-            if (customMsg) {
-                newUrl += "&m=" + encodeURIComponent(customMsg);
+            let theme = document.getElementById("theme-select").value;
+            let msg = document.getElementById("msg-input").value.trim();
+            let url = window.location.origin + window.location.pathname + "?n=" + encodeURIComponent(name) + "&t=" + theme;
+            if (msg) {
+                url += "&m=" + encodeURIComponent(msg);
             }
-            window.location.href = newUrl;
+            window.location.href = url;
         }
 
         function shareCurrentLink() {
-            let shareData = {
-                title: "Special Surprise Message 💌",
-                text: document.getElementById("tease-text").textContent + " Open it 👇",
-                url: window.location.href
-            };
             if (navigator.share) {
-                navigator.share(shareData);
+                navigator.share({
+                    title: "Special Surprise",
+                    text: document.getElementById("tease-text").textContent,
+                    url: window.location.href
+                });
             } else {
                 navigator.clipboard.writeText(window.location.href);
-                alert("Link copied! Paste it on Messenger or Facebook to send.");
+                alert("Link copied! Paste it in Messenger.");
             }
         }
     </script>
 </body>
 </html>
-
