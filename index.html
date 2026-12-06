@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Surprise Maker</title>
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        :root { --bg: #f4f6fb; --card: #ffffff; --accent: #6c5ce7; --text: #2d3436; }
+        body.theme-box { --bg: #2c1e4a; --card: #3d2b63; --accent: #f1c40f; --text: #ffffff; }
+        body.theme-envelope { --bg: #fdf0ed; --card: #ffffff; --accent: #d63031; --text: #2d3436; }
+        body.theme-scratch { --bg: #1e272e; --card: #2f3640; --accent: #00d2d3; --text: #ffffff; }
+        body.theme-cake { --bg: #fff0f6; --card: #ffffff; --accent: #ff6b81; --text: #2d3436; }
+
+        * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+        body {
+            margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+            transition: background 0.4s ease;
+        }
+        .container {
+            width: 100%; max-width: 420px; background: var(--card); padding: 25px;
+            border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); text-align: center;
+        }
+        label { display: block; text-align: left; font-weight: bold; margin: 12px 0 6px; font-size: 0.9rem; }
+        input, select, textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1.5px solid #dfe6e9; font-size: 1rem; }
+        textarea { min-height: 90px; }
+        button {
+            width: 100%; padding: 14px; margin-top: 16px; border: none; border-radius: 12px;
+            background: var(--accent); color: #fff; font-size: 1rem; font-weight: bold; cursor: pointer;
+        }
+        body.theme-box button, body.theme-scratch button { color: #1e272e; }
+        .secondary-btn { background: transparent; border: 2px solid var(--accent); color: var(--accent) !important; margin-top: 10px; }
+        .hidden { display: none !important; }
+        .big-emoji { font-size: 95px; cursor: pointer; user-select: none; display: inline-block; margin: 15px 0; transition: transform 0.2s; }
+        .scratch-wrapper {
+            position: relative; width: 280px; height: 160px; margin: 15px auto; border-radius: 14px;
+            overflow: hidden; background: #ffeaa7; color: #2d3436; display: flex; align-items: center;
+            justify-content: center; padding: 15px; font-weight: bold;
+        }
+        #scratch-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; touch-action: none; }
+        .message-reveal { margin-top: 15px; padding: 20px; border-radius: 14px; border: 2px dashed var(--accent); }
+        .share-box { margin-top: 15px; padding: 12px; background: #f1f2f6; color: #2d3436; border-radius: 10px; word-break: break-all; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+    <div id="creator-hub" class="container">
+        <h1>✨ Surprise Link Maker</h1>
+        <label>Recipient's Name</label>
+        <input type="text" id="recipient-name" placeholder="e.g., Alex">
+
+        <label>Choose Surprise & Occasion</label>
+        <select id="surprise-type">
+            <option value="box">🎁 Mystery Gift Box (Tap 3x)</option>
+            <option value="envelope">💌 Special Envelope</option>
+            <option value="scratch">🪙 Gold Scratch-Off Card</option>
+            <option value="cake">🎂 Birthday Cake (Blow Candle)</option>
+        </select>
+
+        <label>Your Secret Message</label>
+        <textarea id="custom-message" placeholder="Write your surprise message..."></textarea>
+
+        <button onclick="createShareableLink()">Generate Surprise Link 🔗</button>
+
+        <div id="link-result" class="hidden">
+            <div class="share-box" id="generated-url"></div>
+            <button onclick="copyLink()">Copy Link 📋</button>
+            <button class="secondary-btn" onclick="previewLink()">Preview Surprise 👀</button>
+        </div>
+    </div>
+
+    <div id="viewer-screen" class="container hidden">
+        <h2 id="greeting-header">A Surprise For You!</h2>
+
+        <div id="stage-box" class="hidden">
+            <p id="box-hint">Tap the mystery box <strong>3 times</strong> to unlock!</p>
+            <div id="box-emoji" class="big-emoji" onclick="tapMysteryBox()">🎁</div>
+        </div>
+
+        <div id="stage-envelope" class="hidden">
+            <p id="env-hint">Tap the sealed envelope to read your letter!</p>
+            <div id="env-emoji" class="big-emoji" onclick="openEnvelope()">💌</div>
+        </div>
+
+        <div id="stage-scratch" class="hidden">
+            <p>Rub your finger over the silver card to reveal!</p>
+            <div class="scratch-wrapper">
+                <span id="scratch-secret-text"></span>
+                <canvas id="scratch-canvas" width="280" height="160"></canvas>
+            </div>
+        </div>
+
+        <div id="stage-cake" class="hidden">
+            <p id="cake-hint">Make a wish and tap the cake to blow out the candle!</p>
+            <div id="cake-emoji" class="big-emoji" onclick="blowOutCake()">🎂</div>
+        </div>
+
+        <div id="final-message-card" class="message-reveal hidden">
+            <p id="final-message-text" style="font-size: 1.15rem; line-height: 1.5; margin: 0;"></p>
+        </div>
+
+        <button class="secondary-btn" onclick="resetToCreator()" style="margin-top: 25px;">Make Your Own Surprise ✨</button>
+    </div>
+
+    <script>
+        let boxTapCount = 0;
+        let currentGeneratedUrl = "";
+
+        window.onload = function() {
+            let urlParams = new URLSearchParams(window.location.search);
+            let name = urlParams.get("to");
+            let type = urlParams.get("type");
+            let message = urlParams.get("msg");
+
+            if (name !== null && type !== null && message !== null) {
+                loadSurpriseView(name, type, message);
+            }
+        };
+
+        function createShareableLink() {
+            let name = document.getElementById("recipient-name").value.trim();
+            let type = document.getElementById("surprise-type").value;
+            let message = document.getElementById("custom-message").value.trim();
+
+            if (name === "" || message === "") {
+                alert("Please enter both a name and a message!");
+                return;
+            }
+
+            let baseUrl = window.location.origin + window.location.pathname;
+            currentGeneratedUrl = baseUrl + "?to=" + encodeURIComponent(name) + "&type=" + type + "&msg=" + encodeURIComponent(message);
+
+            document.getElementById("generated-url").textContent = currentGeneratedUrl;
+            document.getElementById("link-result").classList.remove("hidden");
+        }
+
+        function copyLink() {
+            navigator.clipboard.writeText(currentGeneratedUrl);
+            alert("Link copied! Paste and send it to your recipient.");
+        }
+
+        function previewLink() {
+            window.location.href = currentGeneratedUrl;
+        }
+
+        function resetToCreator() {
+            window.location.href = window.location.origin + window.location.pathname;
+        }
+
+        function loadSurpriseView(name, type, message) {
+            document.getElementById("creator-hub").classList.add("hidden");
+            document.getElementById("viewer-screen").classList.remove("hidden");
+            document.getElementById("final-message-text").textContent = message;
+
+            if (type === "box") {
+                document.body.className = "theme-box";
+                document.getElementById("greeting-header").textContent = "A Mystery Gift for " + name + "!";
+                document.getElementById("stage-box").classList.remove("hidden");
+            } else if (type === "envelope") {
+                document.body.className = "theme-envelope";
+                document.getElementById("greeting-header").textContent = "Special Delivery for " + name;
+                document.getElementById("stage-envelope").classList.remove("hidden");
+            } else if (type === "scratch") {
+                document.body.className = "theme-scratch";
+                document.getElementById("greeting-header").textContent = "Lucky Card for " + name + "!";
+                document.getElementById("scratch-secret-text").textContent = message;
+                document.getElementById("stage-scratch").classList.remove("hidden");
+                initScratchCard();
+            } else if (type === "cake") {
+                document.body.className = "theme-cake";
+                document.getElementById("greeting-header").textContent = "Happy Birthday, " + name + "! 🎉";
+                document.getElementById("stage-cake").classList.remove("hidden");
+            }
+        }
+
+        function tapMysteryBox() {
+            boxTapCount++;
+            let box = document.getElementById("box-emoji");
+            let hint = document.getElementById("box-hint");
+
+            if (boxTapCount === 1) {
+                hint.innerHTML = "Keep tapping! <strong>2 more taps</strong>...";
+                box.style.transform = "scale(1.15)";
+            } else if (boxTapCount === 2) {
+                hint.innerHTML = "Almost open! <strong>1 last tap</strong>...";
+                box.style.transform = "scale(1.3)";
+            } else {
+                box.textContent = "🎊";
+                hint.textContent = "Surprise Unlocked!";
+                revealMessageWithConfetti();
+            }
+        }
+
+        function openEnvelope() {
+            document.getElementById("env-emoji").textContent = "📩";
+            document.getElementById("env-hint").textContent = "Letter Opened!";
+            revealMessageWithConfetti();
+        }
+
+        function blowOutCake() {
+            document.getElementById("cake-emoji").textContent = "🍰";
+            document.getElementById("cake-hint").textContent = "Wish made! Happy Birthday!";
