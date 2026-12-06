@@ -3,252 +3,197 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Custom Surprise Maker</title>
+    <title>Special Surprise Message 💌</title>
     <script src="https://jsdelivr.net"></script>
     <style>
-        :root { --bg: #f4f6fb; --card: #ffffff; --accent: #6c5ce7; --text: #2d3436; }
-        body.theme-box { --bg: #2c1e4a; --card: #3d2b63; --accent: #f1c40f; --text: #ffffff; }
-        body.theme-envelope { --bg: #fdf0ed; --card: #ffffff; --accent: #d63031; --text: #2d3436; }
-        body.theme-scratch { --bg: #1e272e; --card: #2f3640; --accent: #00d2d3; --text: #ffffff; }
-        body.theme-cake { --bg: #fff0f6; --card: #ffffff; --accent: #ff6b81; --text: #2d3436; }
-
-        * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
         body {
-            margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
-            display: flex; align-items: center; justify-content: center; padding: 20px;
-            transition: background 0.4s ease;
+            margin: 0; min-height: 100vh; overflow-x: hidden;
+            background: linear-gradient(135deg, #1a0b2e, #3b185f);
+            color: #fff; text-align: center;
         }
-        .container {
-            width: 100%; max-width: 420px; background: var(--card); padding: 25px;
-            border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); text-align: center;
+
+        /* --- SLIDING CURTAIN GATE (Like gate1 / gate2) --- */
+        #gate-screen {
+            position: fixed; inset: 0; z-index: 50;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px; transition: opacity 0.6s ease;
         }
-        label { display: block; text-align: left; font-weight: bold; margin: 12px 0 6px; font-size: 0.9rem; }
-        input, select, textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1.5px solid #dfe6e9; font-size: 1rem; }
-        textarea { min-height: 90px; }
-        button {
-            width: 100%; padding: 14px; margin-top: 16px; border: none; border-radius: 12px;
-            background: var(--accent); color: #fff; font-size: 1rem; font-weight: bold; cursor: pointer;
+        .curtain {
+            position: fixed; top: 0; bottom: 0; width: 50%;
+            background: linear-gradient(180deg, #b31217, #e52d27);
+            z-index: -1; transition: transform 0.9s cubic-bezier(0.77, 0, 0.175, 1);
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.4);
         }
-        body.theme-box button, body.theme-scratch button { color: #1e272e; }
-        .secondary-btn { background: transparent; border: 2px solid var(--accent); color: var(--accent) !important; margin-top: 10px; }
-        .hidden { display: none !important; }
-        .big-emoji { font-size: 95px; cursor: pointer; user-select: none; display: inline-block; margin: 15px 0; transition: transform 0.2s; }
-        .scratch-wrapper {
-            position: relative; width: 280px; height: 160px; margin: 15px auto; border-radius: 14px;
-            overflow: hidden; background: #ffeaa7; color: #2d3436; display: flex; align-items: center;
-            justify-content: center; padding: 15px; font-weight: bold;
+        .curtain-left { left: 0; border-right: 3px solid #ffd700; }
+        .curtain-right { right: 0; border-left: 3px solid #ffd700; }
+        .gate-open .curtain-left { transform: translateX(-100%); }
+        .gate-open .curtain-right { transform: translateX(100%); }
+
+        .sender-tease {
+            font-size: 1.5rem; font-weight: 800; color: #ffeaa7;
+            text-shadow: 0 3px 10px rgba(0,0,0,0.5); margin-bottom: 10px;
         }
-        #scratch-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; touch-action: none; }
-        .message-reveal { margin-top: 15px; padding: 20px; border-radius: 14px; border: 2px dashed var(--accent); }
-        .share-box { margin-top: 15px; padding: 12px; background: #f1f2f6; color: #2d3436; border-radius: 10px; word-break: break-all; font-size: 0.85rem; }
+        .touch-hint { font-size: 1.1rem; font-weight: bold; animation: bounce 1s infinite; }
+        .bell-btn {
+            font-size: 95px; cursor: pointer; user-select: none;
+            filter: drop-shadow(0 8px 16px rgba(0,0,0,0.4));
+            animation: swing 1.4s ease-in-out infinite; margin-top: 10px;
+        }
+
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @keyframes swing { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+
+        /* --- MAIN REVEALED CARD --- */
+        #main-card {
+            max-width: 440px; margin: 0 auto; padding: 25px 18px 110px;
+            display: none; animation: fadeIn 0.8s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+        .hero-name {
+            font-size: 2rem; font-weight: 900; margin: 10px 0;
+            background: linear-gradient(to right, #ffeaa7, #fdcb6e, #ff7675);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 15px rgba(253, 203, 110, 0.25);
+        }
+        .wishing-tag {
+            display: inline-block; background: rgba(255,255,255,0.15);
+            padding: 6px 16px; border-radius: 20px; font-size: 0.9rem;
+            font-weight: bold; letter-spacing: 1px; margin-bottom: 15px;
+        }
+        .big-icon { font-size: 80px; margin: 10px 0; display: block; }
+        .poem-box {
+            background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(8px);
+            border: 2px solid rgba(255, 215, 0, 0.45); border-radius: 20px;
+            padding: 22px 18px; margin: 18px 0; font-size: 1.15rem; line-height: 1.65;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+        }
+
+        /* --- FALLING PARTICLES --- */
+        .falling-item {
+            position: fixed; top: -40px; font-size: 22px; pointer-events: none;
+            z-index: 40; animation: fall linear forwards;
+        }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+        /* --- STICKY VIRAL BOTTOM BAR (Like "Enter your name -> GO") --- */
+        .bottom-bar {
+            position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+            background: #111; padding: 10px 12px; border-top: 2px solid #ffd700;
+            display: flex; flex-direction: column; gap: 6px;
+        }
+        .bar-row { display: flex; gap: 6px; max-width: 460px; margin: 0 auto; width: 100%; }
+        .bottom-bar input, .bottom-bar select {
+            padding: 10px; border-radius: 10px; border: none; font-size: 0.95rem; outline: none;
+        }
+        .bottom-bar input { flex: 1; }
+        .go-btn {
+            background: linear-gradient(45deg, #f1c40f, #e67e22); color: #000;
+            border: none; border-radius: 10px; padding: 0 16px; font-weight: 900;
+            font-size: 1rem; cursor: pointer; white-space: nowrap;
+        }
+        .share-btn {
+            background: #25D366; color: #fff; border: none; border-radius: 10px;
+            padding: 10px; font-weight: bold; font-size: 0.95rem; cursor: pointer; width: 100%;
+        }
     </style>
 </head>
 <body>
 
-    <div id="creator-hub" class="container">
-        <h1>✨ Surprise Link Maker</h1>
-        <label>Recipient's Name</label>
-        <input type="text" id="recipient-name" placeholder="e.g., Alex">
-
-        <label>Choose Surprise & Occasion</label>
-        <select id="surprise-type">
-            <option value="box">🎁 Mystery Gift Box (Tap 3x)</option>
-            <option value="envelope">💌 Special Envelope</option>
-            <option value="scratch">🪙 Gold Scratch-Off Card</option>
-            <option value="cake">🎂 Birthday Cake (Blow Candle)</option>
-        </select>
-
-        <label>Your Secret Message</label>
-        <textarea id="custom-message" placeholder="Write your surprise message..."></textarea>
-
-        <button onclick="createShareableLink()">Generate Surprise Link 🔗</button>
-
-        <div id="link-result" class="hidden">
-            <div class="share-box" id="generated-url"></div>
-            <button onclick="copyLink()">Copy Link 📋</button>
-            <button class="secondary-btn" onclick="previewLink()">Preview Surprise 👀</button>
+    <div id="gate-screen">
+        <div class="curtain curtain-left"></div>
+        <div class="curtain curtain-right"></div>
+        <div id="gate-content">
+            <div class="sender-tease" id="tease-text">Someone sent you a special surprise message 💌</div>
+            <div class="touch-hint">👇 Touch this 👇</div>
+            <div class="bell-btn" id="gate-icon" onclick="openGate()">🔔</div>
         </div>
     </div>
 
-    <div id="viewer-screen" class="container hidden">
-        <h2 id="greeting-header">A Surprise For You!</h2>
+    <div id="main-card">
+        <div class="wishing-tag" id="occasion-badge">✨ SPECIAL SURPRISE ✨</div>
+        <div class="hero-name" id="display-sender">Your Friend</div>
+        <span class="big-icon" id="hero-emoji">🎄</span>
 
-        <div id="stage-box" class="hidden">
-            <p id="box-hint">Tap the mystery box <strong>3 times</strong> to unlock!</p>
-            <div id="box-emoji" class="big-emoji" onclick="tapMysteryBox()">🎁</div>
+        <div class="poem-box" id="display-message">
+            🎄 Sending prayers and hearty greetings to you! 🎅<br><br>
+            🎁 May you receive the most special blessings and happiness today and always! ✨
         </div>
 
-        <div id="stage-envelope" class="hidden">
-            <p id="env-hint">Tap the sealed envelope to read your letter!</p>
-            <div id="env-emoji" class="big-emoji" onclick="openEnvelope()">💌</div>
-        </div>
+        <button class="share-btn" onclick="shareCurrentLink()">📲 Share This Link With Friends</button>
+    </div>
 
-        <div id="stage-scratch" class="hidden">
-            <p>Rub your finger over the silver card to reveal!</p>
-            <div class="scratch-wrapper">
-                <span id="scratch-secret-text"></span>
-                <canvas id="scratch-canvas" width="280" height="160"></canvas>
-            </div>
+    <div class="bottom-bar">
+        <div class="bar-row">
+            <select id="theme-select">
+                <option value="xmas">🎄 Christmas</option>
+                <option value="bday">🎂 Birthday</option>
+                <option value="love">💌 Sweet / Crush</option>
+                <option value="custom">✨ Custom Note</option>
+            </select>
+            <input type="text" id="name-input" placeholder="👉 Enter your name...">
+            <button class="go-btn" onclick="createNewLink()">👉 GO</button>
         </div>
-
-        <div id="stage-cake" class="hidden">
-            <p id="cake-hint">Make a wish and tap the cake to blow out the candle!</p>
-            <div id="cake-emoji" class="big-emoji" onclick="blowOutCake()">🎂</div>
+        <div class="bar-row" id="custom-msg-row" style="display:none;">
+            <input type="text" id="msg-input" placeholder="Write your custom message here...">
         </div>
-
-        <div id="final-message-card" class="message-reveal hidden">
-            <p id="final-message-text" style="font-size: 1.15rem; line-height: 1.5; margin: 0;"></p>
-        </div>
-
-        <button class="secondary-btn" onclick="resetToCreator()" style="margin-top: 25px;">Make Your Own Surprise ✨</button>
     </div>
 
     <script>
-        let boxTapCount = 0;
-        let currentGeneratedUrl = "";
+        let currentTheme = "xmas";
+        let particleEmoji = "❄️";
 
+        // Show custom message box only if "Custom Note" or "Sweet" is picked
+        document.getElementById("theme-select").addEventListener("change", function() {
+            let val = this.value;
+            document.getElementById("custom-msg-row").style.display = (val === "custom" || val === "love") ? "flex" : "none";
+        });
+
+        // Load data from URL (?n=Name&t=xmas&m=Message)
         window.onload = function() {
-            let urlParams = new URLSearchParams(window.location.search);
-            let name = urlParams.get("to");
-            let type = urlParams.get("type");
-            let message = urlParams.get("msg");
+            let params = new URLSearchParams(window.location.search);
+            let sender = params.get("n");
+            let theme = params.get("t");
+            let customMsg = params.get("m");
 
-            if (name !== null && type !== null && message !== null) {
-                loadSurpriseView(name, type, message);
+            if (sender) {
+                document.getElementById("tease-text").textContent = sender + " sent you a special surprise message 💌";
+                document.getElementById("display-sender").textContent = "🎅 " + sender + " 🎅";
+            }
+
+            if (theme) {
+                currentTheme = theme;
+                applyTheme(theme, sender, customMsg);
             }
         };
 
-        function createShareableLink() {
-            let name = document.getElementById("recipient-name").value.trim();
-            let type = document.getElementById("surprise-type").value;
-            let message = document.getElementById("custom-message").value.trim();
-
-            if (name === "" || message === "") {
-                alert("Please enter both a name and a message!");
-                return;
-            }
-
-            let baseUrl = window.location.origin + window.location.pathname;
-            currentGeneratedUrl = baseUrl + "?to=" + encodeURIComponent(name) + "&type=" + type + "&msg=" + encodeURIComponent(message);
-
-            document.getElementById("generated-url").textContent = currentGeneratedUrl;
-            document.getElementById("link-result").classList.remove("hidden");
-        }
-
-        function copyLink() {
-            navigator.clipboard.writeText(currentGeneratedUrl);
-            alert("Link copied! Paste and send it to your recipient.");
-        }
-
-        function previewLink() {
-            window.location.href = currentGeneratedUrl;
-        }
-
-        function resetToCreator() {
-            window.location.href = window.location.origin + window.location.pathname;
-        }
-
-        function loadSurpriseView(name, type, message) {
-            document.getElementById("creator-hub").classList.add("hidden");
-            document.getElementById("viewer-screen").classList.remove("hidden");
-            document.getElementById("final-message-text").textContent = message;
-
-            if (type === "box") {
-                document.body.className = "theme-box";
-                document.getElementById("greeting-header").textContent = "A Mystery Gift for " + name + "!";
-                document.getElementById("stage-box").classList.remove("hidden");
-            } else if (type === "envelope") {
-                document.body.className = "theme-envelope";
-                document.getElementById("greeting-header").textContent = "Special Delivery for " + name;
-                document.getElementById("stage-envelope").classList.remove("hidden");
-            } else if (type === "scratch") {
-                document.body.className = "theme-scratch";
-                document.getElementById("greeting-header").textContent = "Lucky Card for " + name + "!";
-                document.getElementById("scratch-secret-text").textContent = message;
-                document.getElementById("stage-scratch").classList.remove("hidden");
-                initScratchCard();
-            } else if (type === "cake") {
-                document.body.className = "theme-cake";
-                document.getElementById("greeting-header").textContent = "Happy Birthday, " + name + "! 🎉";
-                document.getElementById("stage-cake").classList.remove("hidden");
-            }
-        }
-
-        function tapMysteryBox() {
-            boxTapCount++;
-            let box = document.getElementById("box-emoji");
-            let hint = document.getElementById("box-hint");
-
-            if (boxTapCount === 1) {
-                hint.innerHTML = "Keep tapping! <strong>2 more taps</strong>...";
-                box.style.transform = "scale(1.15)";
-            } else if (boxTapCount === 2) {
-                hint.innerHTML = "Almost open! <strong>1 last tap</strong>...";
-                box.style.transform = "scale(1.3)";
-            } else {
-                box.textContent = "🎊";
-                hint.textContent = "Surprise Unlocked!";
-                revealMessageWithConfetti();
-            }
-        }
-
-        function openEnvelope() {
-            document.getElementById("env-emoji").textContent = "📩";
-            document.getElementById("env-hint").textContent = "Letter Opened!";
-            revealMessageWithConfetti();
-        }
-
-        function blowOutCake() {
-            document.getElementById("cake-emoji").textContent = "🍰";
-            document.getElementById("cake-hint").textContent = "Wish made! Happy Birthday!";
-
-            revealMessageWithConfetti();
-        }
-
-        function initScratchCard() {
-            let canvas = document.getElementById("scratch-canvas");
-            let ctx = canvas.getContext("2d");
-            let isDrawing = false;
-
-            ctx.fillStyle = "#b2bec3";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = "#2d3436";
-            ctx.font = "bold 18px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("✨ SCRATCH HERE ✨", canvas.width / 2, canvas.height / 2 + 6);
-
-            function scratch(x, y) {
-                ctx.globalCompositeOperation = "destination-out";
-                ctx.beginPath();
-                ctx.arc(x, y, 22, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            canvas.addEventListener("touchstart", function() { isDrawing = true; });
-            canvas.addEventListener("touchend", function() { isDrawing = false; });
-            canvas.addEventListener("touchmove", function(e) {
-                if (!isDrawing) return;
-                e.preventDefault();
-                let rect = canvas.getBoundingClientRect();
-                let touch = e.touches[0];
-                scratch(touch.clientX - rect.left, touch.clientY - rect.top);
-            });
-            canvas.addEventListener("mousedown", function() { isDrawing = true; });
-            canvas.addEventListener("mouseup", function() { isDrawing = false; });
-            canvas.addEventListener("mousemove", function(e) {
-                if (!isDrawing) return;
-                let rect = canvas.getBoundingClientRect();
-                scratch(e.clientX - rect.left, e.clientY - rect.top);
-            });
-        }
-
-        function revealMessageWithConfetti() {
-            document.getElementById("final-message-card").classList.remove("hidden");
-            if (typeof confetti === "function") {
-                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-            }
-        }
-    </script>
-</body>
-</html>
-
+        function applyTheme(theme, sender, customMsg) {
+            let nameLabel = sender ? sender : "Your Friend";
+            if (theme === "xmas") {
+                document.body.style.background = "linear-gradient(135deg, #0f3d2e, #1e6b52)";
+                document.getElementById("gate-icon").textContent = "🔔";
+                document.getElementById("occasion-badge").textContent = "🎄 MERRY CHRISTMAS IN ADVANCE 🎄";
+                document.getElementById("display-sender").textContent = "🎅 " + nameLabel + " 🎅";
+                document.getElementById("hero-emoji").textContent = "🎄";
+                document.getElementById("display-message").innerHTML =
+                    "🎄 Sending prayers and hearty Christmas greetings to you! 🎅<br><br>" +
+                    "🎁 May you receive the most special of God's blessings during this Christmas season! ✨<br><br>" +
+                    "<strong>¡ 🎄 Merry Christmas 🎄 !</strong>";
+                particleEmoji = "❄️";
+            } else if (theme === "bday") {
+                document.body.style.background = "linear-gradient(135deg, #2c1e4a, #6c5ce7)";
+                document.getElementById("gate-icon").textContent = "🎁";
+                document.getElementById("occasion-badge").textContent = "🎂 HAPPY BIRTHDAY WISHES 🎂";
+                document.getElementById("display-sender").textContent = "🎉 From " + nameLabel + " 🎉";
+                document.getElementById("hero-emoji").textContent = "🎂";
+                document.getElementById("display-message").innerHTML =
+                    "🎂 Wishing you the happiest birthday filled with laughter, good food, and zero stress! 🎉<br><br>" +
+                    "✨ May all your wishes come true this year! 🥳";
+                particleEmoji = "🎈";
+            } else if (theme === "love") {
+                document.body.style.background = "linear-gradient(135deg, #4a0e2e, #9b1b5a)";
+                document.getElementById("gate-icon").textContent = "💌";
+                document.getElementById("occasion-badge").textContent = "💖 SPECIAL NOTE FOR YOU 💖";
+                document.getElementById("display-sender").textContent = "💌 From " + nameLabel + " 💌";
+                document.getElementById("hero-emoji").textContent = "💖";
