@@ -186,3 +186,174 @@
             </select>
         </div>
         <div class="bar-row">
+
+            <input type="text" class="mini-msg" id="msg-input" placeholder="Or type your own custom message...">
+        </div>
+        <div class="bar-row">
+            <input type="text" class="red-input" id="name-input" placeholder="👉 Enter Your Name here..">
+            <button class="go-btn" onclick="createNewLink()">👉 GO</button>
+        </div>
+    </div>
+
+    <script>
+        let particleEmoji = "❄️";
+        let borderIcons = ["🎄", "🎅", "🎁", "⛄", "🔔", "❄️", "⭐", "🦌"];
+
+        function applyPresetMsg() {
+            let chosen = document.getElementById("preset-select").value;
+            if (chosen) {
+                document.getElementById("msg-input").value = chosen;
+            }
+        }
+
+        window.onload = function() {
+            let params = new URLSearchParams(window.location.search);
+            let sender = params.get("n") || "YOUR FRIEND";
+            let theme = params.get("t") || "xmas";
+            let msg = params.get("m");
+
+            document.getElementById("tease-text").textContent = sender + " sent you a special surprise 💌";
+            document.getElementById("display-sender").textContent = sender;
+
+            if (theme === "love") {
+                document.body.style.background = "linear-gradient(-45deg, #4a0e2e, #9b1b5a, #6c1d45, #2d0a1e)";
+                document.body.style.backgroundSize = "400% 400%";
+                document.getElementById("gate-icon").textContent = "💌";
+                document.getElementById("sub-heading").textContent = "A Sweet Note Just For You";
+                document.getElementById("hero-title").textContent = "💖 Thinking of You 💖";
+                document.getElementById("char-1").textContent = "🧸";
+                document.getElementById("char-2").textContent = "💐";
+                document.getElementById("countdown").textContent = "💌 Sent with lots of warm vibes 💌";
+                document.getElementById("display-message").textContent = msg || "You're honestly one of my favorite people to talk to. Hope this little surprise made you smile today! 💖✨";
+                particleEmoji = "💖";
+                borderIcons = ["💖", "💌", "🌹", "🧸", "✨", "💕", "🎀", "🍫"];
+            } else if (theme === "bday") {
+                document.body.style.background = "linear-gradient(-45deg, #2c1e4a, #6c5ce7, #a29bfe, #3d2b63)";
+                document.body.style.backgroundSize = "400% 400%";
+                document.getElementById("gate-icon").textContent = "🎂";
+                document.getElementById("sub-heading").textContent = "Special Birthday Wishes";
+                document.getElementById("hero-title").textContent = "🎂 Happy Birthday 🎉";
+                document.getElementById("char-1").textContent = "🎈";
+                document.getElementById("char-2").textContent = "🥳";
+                document.getElementById("countdown").textContent = "🎉 Celebrating YOU today and always! 🎉";
+                document.getElementById("display-message").textContent = msg || "Wishing you a day full of laughter, good food, and zero stress! May all your wishes come true! 🥳✨";
+                particleEmoji = "🎈";
+                borderIcons = ["🎂", "🎈", "🎁", "🎉", "🥳", "✨", "🍰", "🎊"];
+            } else if (theme === "ny") {
+                document.body.style.background = "linear-gradient(-45deg, #0f2027, #203a43, #2c5364, #1a1a2e)";
+                document.body.style.backgroundSize = "400% 400%";
+                document.getElementById("gate-icon").textContent = "🎆";
+                document.getElementById("sub-heading").textContent = "Cheers To New Beginnings";
+                document.getElementById("hero-title").textContent = "🎆 Happy New Year 2027 🥂";
+                document.getElementById("char-1").textContent = "🥂";
+                document.getElementById("char-2").textContent = "🎇";
+                document.getElementById("countdown").textContent = "✨ Wishing you an unforgettable year ahead! ✨";
+                document.getElementById("display-message").textContent = msg || "May 2027 bring you endless blessings, good health, and reasons to smile every single day! 🎆✨";
+                particleEmoji = "✨";
+                borderIcons = ["🎆", "🥂", "🎇", "✨", "🎊", "🌟", "🎉", "💫"];
+            } else if (theme === "bestie") {
+                document.body.style.background = "linear-gradient(-45deg, #ff512f, #dd2476, #8e2de2, #4a00e0)";
+                document.body.style.backgroundSize = "400% 400%";
+                document.getElementById("gate-icon").textContent = "🌟";
+                document.getElementById("sub-heading").textContent = "You Deserve To Hear This";
+                document.getElementById("hero-title").textContent = "🌟 You Are Awesome 🌟";
+                document.getElementById("char-1").textContent = "🌻";
+                document.getElementById("char-2").textContent = "🦋";
+                document.getElementById("countdown").textContent = "💛 Grateful to have you around 💛";
+                document.getElementById("display-message").textContent = msg || "No matter how busy life gets, I just wanted to remind you how special and appreciated you are. Keep shining! 🌟💌";
+                particleEmoji = "🦋";
+                borderIcons = ["🌟", "🌻", "🦋", "✨", "💛", "🌈", "🍀", "💫"];
+            } else {
+                document.body.style.background = "linear-gradient(-45deg, #0f3d2e, #8b1e24, #1e6b52, #4a0e17)";
+                document.body.style.backgroundSize = "400% 400%";
+                if (msg) {
+                    document.getElementById("display-message").textContent = msg;
+                }
+                startXmasCountdown();
+            }
+            fillSideBorders();
+        };
+
+        function fillSideBorders() {
+            let strip = "";
+            for (let i = 0; i < 4; i++) {
+                borderIcons.forEach(function(ic) {
+                    strip += "<span>" + ic + "</span>";
+                });
+            }
+            document.getElementById("track-left").innerHTML = strip;
+            document.getElementById("track-right").innerHTML = strip;
+        }
+
+        function startXmasCountdown() {
+            function updateTimer() {
+                let now = new Date();
+                let xmas = new Date(now.getFullYear(), 11, 25);
+                if (now > xmas) {
+                    xmas.setFullYear(now.getFullYear() + 1);
+                }
+                let diff = xmas - now;
+                let d = Math.floor(diff / (1000 * 60 * 60 * 24));
+                let h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                let m = Math.floor((diff / 1000 / 60) % 60);
+                let s = Math.floor((diff / 1000) % 60);
+                document.getElementById("countdown").textContent = d + " days, " + h + " hrs, " + m + " min, " + s + " sec before Christmas";
+            }
+            updateTimer();
+            setInterval(updateTimer, 1000);
+        }
+
+        function openGate() {
+            document.getElementById("gate-content").style.display = "none";
+            document.getElementById("gate-screen").classList.add("gate-open");
+            document.getElementById("main-card").style.display = "block";
+
+            if (typeof confetti === "function") {
+                confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+            }
+
+            setInterval(function() {
+                let el = document.createElement("div");
+                el.className = "falling-item";
+                el.textContent = particleEmoji;
+                el.style.left = Math.random() * 90 + "vw";
+                el.style.animationDuration = (Math.random() * 3 + 3) + "s";
+                document.body.appendChild(el);
+                setTimeout(function() { el.remove(); }, 6000);
+            }, 380);
+
+            setTimeout(function() {
+                document.getElementById("gate-screen").style.display = "none";
+            }, 900);
+        }
+
+        function createNewLink() {
+            let name = document.getElementById("name-input").value.trim();
+            if (!name) {
+                alert("Please enter your name first!");
+                return;
+            }
+            let theme = document.getElementById("theme-select").value;
+            let msg = document.getElementById("msg-input").value.trim();
+            let url = window.location.origin + window.location.pathname + "?n=" + encodeURIComponent(name) + "&t=" + theme;
+            if (msg) {
+                url += "&m=" + encodeURIComponent(msg);
+            }
+            window.location.href = url;
+        }
+
+        function shareCurrentLink() {
+            if (navigator.share) {
+                navigator.share({
+                    title: "Special Surprise 💌",
+                    text: document.getElementById("tease-text").textContent,
+                    url: window.location.href
+                });
+            } else {
+                navigator.clipboard.writeText(window.location.href);
+                alert("Link copied! Paste it in Messenger.");
+            }
+        }
+    </script>
+</body>
+</html>
