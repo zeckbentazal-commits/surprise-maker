@@ -9,15 +9,22 @@
         * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
         body {
             margin: 0; min-height: 100vh; overflow-x: hidden;
-            background: #ffffff; color: #222; text-align: center;
-            transition: background 0.5s ease;
+            background: linear-gradient(-45deg, #1a0b2e, #4a0e2e, #0f3d2e, #2c1e4a);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+            color: #fff; text-align: center;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
         }
 
-        /* --- SCROLLING SIDE BORDERS (Left & Right Columns) --- */
+        /* Scrolling Side Borders */
         .side-border {
             position: fixed; top: 0; bottom: 0; width: 34px; z-index: 20;
             overflow: hidden; pointer-events: none; font-size: 22px;
-            line-height: 42px; user-select: none;
+            line-height: 44px; user-select: none;
         }
         .side-left { left: 2px; }
         .side-right { right: 2px; }
@@ -25,7 +32,7 @@
         .side-right .marquee-track { animation-direction: reverse; }
         @keyframes scrollDown { 0% { transform: translateY(-50%); } 100% { transform: translateY(0%); } }
 
-        /* --- SLIDING CURTAIN GATE --- */
+        /* Sliding Curtain Gate */
         #gate-screen {
             position: fixed; inset: 0; z-index: 50;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -35,75 +42,82 @@
             position: fixed; top: 0; bottom: 0; width: 50%;
             background: linear-gradient(180deg, #b31217, #e52d27);
             z-index: -1; transition: transform 0.9s cubic-bezier(0.77, 0, 0.175, 1);
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.45);
         }
         .curtain-left { left: 0; border-right: 3px solid #ffd700; }
         .curtain-right { right: 0; border-left: 3px solid #ffd700; }
         .gate-open .curtain-left { transform: translateX(-100%); }
         .gate-open .curtain-right { transform: translateX(100%); }
-        .sender-tease { font-size: 1.5rem; font-weight: 900; color: #ffeaa7; text-shadow: 0 3px 10px rgba(0,0,0,0.6); margin-bottom: 12px; }
-        .bell-btn { font-size: 95px; cursor: pointer; animation: swing 1.2s ease-in-out infinite; }
-        @keyframes swing { 0%, 100% { transform: rotate(-12deg) scale(1); } 50% { transform: rotate(12deg) scale(1.1); } }
+        .sender-tease {
+            font-size: 1.55rem; font-weight: 900; color: #ffeaa7;
+            text-shadow: 0 3px 12px rgba(0,0,0,0.7); margin-bottom: 12px;
+        }
+        .bell-btn { font-size: 95px; cursor: pointer; animation: swing 1.2s ease-in-out infinite; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.5)); }
+        @keyframes swing { 0%, 100% { transform: rotate(-12deg) scale(1); } 50% { transform: rotate(12deg) scale(1.12); } }
 
-        /* --- MAIN REVEALED CARD --- */
-        #main-card { max-width: 420px; margin: 0 auto; padding: 20px 38px 125px; display: none; }
+        /* Main Card */
+        #main-card { max-width: 430px; margin: 0 auto; padding: 22px 38px 155px; display: none; animation: fadeIn 0.8s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
 
-        /* Rainbow Shimmering Text */
         .rainbow-text {
             font-size: 2.2rem; font-weight: 900; margin: 5px 0; text-transform: uppercase;
-            background: linear-gradient(90deg, #ff0000, #ff7f00, #ffd700, #00c853, #2979ff, #aa00ff, #ff0000);
+            background: linear-gradient(90deg, #ff7675, #ffeaa7, #55efc4, #74b9ff, #a29bfe, #ff7675);
             background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
             animation: shine 3s linear infinite, pulseScale 2s ease-in-out infinite;
         }
         .glitter-sub {
-            font-size: 1.5rem; font-weight: 800; margin: 6px 0;
-            background: linear-gradient(45deg, #d63031, #e17055, #fdcb6e, #d63031);
-            background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            animation: shine 2.5s linear infinite;
+            font-size: 1.35rem; font-weight: 800; margin: 6px 0; color: #ffeaa7;
+            text-shadow: 0 2px 10px rgba(255, 215, 0, 0.4);
         }
         @keyframes shine { to { background-position: 200% center; } }
         @keyframes pulseScale { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 
         .countdown-box {
-            font-size: 1.1rem; font-weight: 800; color: #b31217;
-            margin: 12px 0; padding: 8px; border-radius: 12px;
-            background: #fff5f5; border: 1.5px dashed #ff7675;
+            font-size: 0.98rem; font-weight: 800; color: #ffeaa7;
+            margin: 12px 0; padding: 8px 12px; border-radius: 14px;
+            background: rgba(255, 255, 255, 0.14); border: 1.5px dashed #ffd700;
+            backdrop-filter: blur(6px);
         }
 
         .hero-banner {
-            font-size: 2.4rem; font-weight: 900; line-height: 1.1; margin: 14px 0;
-            background: linear-gradient(90deg, #e74c3c, #f1c40f, #2ecc71, #3498db, #9b59b6);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            font-size: 2.15rem; font-weight: 900; line-height: 1.15; margin: 14px 0;
+            color: #fff; text-shadow: 0 4px 15px rgba(255, 118, 117, 0.6);
             animation: floatY 2.5s ease-in-out infinite;
         }
         @keyframes floatY { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 
-        /* Dancing Characters Row */
-        .dancers { display: flex; justify-content: center; gap: 18px; font-size: 75px; margin: 12px 0; }
+        .dancers { display: flex; justify-content: center; gap: 18px; font-size: 74px; margin: 12px 0; }
         .dancer-1 { animation: wobble 1.5s ease-in-out infinite; }
         .dancer-2 { animation: wobble 1.5s ease-in-out infinite reverse; }
         @keyframes wobble { 0%, 100% { transform: rotate(-8deg) translateY(0); } 50% { transform: rotate(8deg) translateY(-10px); } }
 
         .poem-box {
-            background: linear-gradient(135deg, #fff9e6, #fff0f6);
-            border: 2.5px solid #ffd700; border-radius: 18px;
-            padding: 18px; margin: 15px 0; font-size: 1.08rem; font-weight: 600;
-            line-height: 1.6; color: #2d3436; box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(10px);
+            border: 2.5px solid #ffd700; border-radius: 20px;
+            padding: 20px 16px; margin: 15px 0; font-size: 1.1rem; font-weight: 600;
+            line-height: 1.65; color: #fff; box-shadow: 0 10px 28px rgba(0,0,0,0.3);
         }
 
         .falling-item { position: fixed; top: -40px; font-size: 22px; pointer-events: none; z-index: 30; animation: fall linear forwards; }
         @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
 
-        /* --- RED & GREEN VIRAL BOTTOM BAR (Matching Screenshot) --- */
+        /* Sticky Viral Bottom Bar */
         .bottom-bar {
             position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
-            background: rgba(255,255,255,0.95); padding: 8px 10px;
-            box-shadow: 0 -4px 15px rgba(0,0,0,0.12);
+            background: rgba(18, 18, 28, 0.95); backdrop-filter: blur(8px);
+            padding: 8px 10px; border-top: 2px solid #ffd700;
             display: flex; flex-direction: column; gap: 6px;
         }
-        .bar-row { display: flex; gap: 6px; max-width: 440px; margin: 0 auto; width: 100%; }
+        .bar-row { display: flex; gap: 6px; max-width: 450px; margin: 0 auto; width: 100%; }
+        .mini-select, .mini-msg {
+            padding: 8px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,0.2);
+            background: #2d2d44; color: #fff; font-size: 0.88rem; outline: none;
+        }
+        .mini-select { flex: 1; }
+        .mini-msg { width: 100%; }
         .red-input {
-            flex: 1; background: #e52d27; color: #fff; border: 2px solid #2980b9;
-            border-radius: 12px; padding: 11px 14px; font-size: 1rem; font-weight: bold; outline: none;
+            flex: 1; background: #e52d27; color: #fff; border: 2px solid #ffd700;
+            border-radius: 12px; padding: 10px 14px; font-size: 1rem; font-weight: bold; outline: none;
         }
         .red-input::placeholder { color: #ffeaa7; }
         .go-btn {
@@ -111,9 +125,11 @@
             padding: 0 18px; font-weight: 900; font-size: 1.1rem; cursor: pointer;
             animation: pulseScale 1.2s infinite;
         }
-        .mini-select, .mini-msg { padding: 8px; border-radius: 10px; border: 1.5px solid #dfe6e9; font-size: 0.9rem; }
-        .mini-msg { flex: 1; }
-        .share-btn { background: #25D366; color: #fff; border: none; border-radius: 12px; padding: 12px; font-weight: bold; font-size: 1rem; width: 100%; cursor: pointer; }
+        .share-btn {
+            background: linear-gradient(45deg, #25D366, #128C7E); color: #fff; border: none;
+            border-radius: 14px; padding: 13px; font-weight: bold; font-size: 1rem;
+            width: 100%; cursor: pointer; box-shadow: 0 5px 15px rgba(37, 211, 102, 0.35);
+        }
     </style>
 </head>
 <body>
@@ -134,7 +150,7 @@
     <div id="main-card">
         <div class="rainbow-text" id="display-sender">YOUR FRIEND</div>
         <div class="glitter-sub" id="sub-heading">Wishing You In Advance</div>
-        <div class="countdown-box" id="countdown">Loading timer...</div>
+        <div class="countdown-box" id="countdown">✨ A Special Surprise Just For You ✨</div>
 
         <div class="hero-banner" id="hero-title">🎄 Merry Christmas 🎅</div>
 
@@ -148,147 +164,25 @@
             🎁 May you receive the most special blessings during this season ✨
         </div>
 
-        <button class="share-btn" onclick="shareCurrentLink()">📲 Share This on Messenger</button>
+        <button class="share-btn" onclick="shareCurrentLink()">📲 Share This Link on Messenger</button>
     </div>
 
     <div class="bottom-bar">
         <div class="bar-row">
             <select class="mini-select" id="theme-select">
                 <option value="xmas">🎄 Christmas</option>
+                <option value="love">💖 Sweet / Crush</option>
                 <option value="bday">🎂 Birthday</option>
-                <option value="love">💖 Sweet / Love</option>
+                <option value="ny">🎆 New Year 2027</option>
+                <option value="bestie">🌟 Appreciation</option>
             </select>
-            <input type="text" class="mini-msg" id="msg-input" placeholder="Optional custom message...">
+            <select class="mini-select" id="preset-select" onchange="applyPresetMsg()">
+                <option value="">✨ Pick a Sweet Message...</option>
+                <option value="You're honestly one of my favorite people to talk to. Hope this little surprise made you smile today! 💖✨">💖 Favorite Person</option>
+                <option value="No matter how busy life gets, I just wanted to remind you how special and appreciated you are. Keep shining! 🌟💌">🌟 Reminder You're Special</option>
+                <option value="Sending you a pocket full of sunshine, good vibes, and a reminder that someone is always rooting for you! 🧸💐">🧸 Rooting For You</option>
+                <option value="Congrats, you unlocked the secret card! There's no cash inside—just me reminding you how awesome you are 😌✨">😌 Cute & Teasing</option>
+                <option value="May this season bring you endless laughter, answered prayers, and every good thing your heart wishes for! 🎄🎁">🎄 Warm Holiday Wish</option>
+            </select>
         </div>
         <div class="bar-row">
-            <input type="text" class="red-input" id="name-input" placeholder="👉 Enter Your Name here..">
-            <button class="go-btn" onclick="createNewLink()">👉 GO</button>
-        </div>
-    </div>
-
-    <script>
-        let particleEmoji = "❄️";
-        let borderIcons = ["🎄", "🎅", "🎁", "⛄", "🔔", "❄️", "⭐", "🦌"];
-
-        window.onload = function() {
-            let params = new URLSearchParams(window.location.search);
-            let sender = params.get("n") || "KEN";
-            let theme = params.get("t") || "xmas";
-            let msg = params.get("m");
-
-            document.getElementById("tease-text").textContent = sender + " sent you a special surprise 💌";
-            document.getElementById("display-sender").textContent = sender;
-
-            if (theme === "bday") {
-                document.getElementById("gate-icon").textContent = "🎂";
-                document.getElementById("sub-heading").textContent = "Special Birthday Wishes";
-                document.getElementById("hero-title").textContent = "🎂 Happy Birthday 🎉";
-                document.getElementById("char-1").textContent = "🎈";
-                document.getElementById("char-2").textContent = "🥳";
-                document.getElementById("countdown").textContent = "🎉 Today is all about celebrating YOU! 🎉";
-                document.getElementById("display-message").textContent = msg || "Wishing you a day full of laughter, good food, and zero stress! 🥳✨";
-                particleEmoji = "🎈";
-                borderIcons = ["🎂", "🎈", "🎁", "🎉", "🥳", "✨", "🍰", "🎊"];
-
-            } else if (theme === "love") {
-                document.getElementById("gate-icon").textContent = "💌";
-                document.getElementById("sub-heading").textContent = "A Sweet Note For You";
-                document.getElementById("hero-title").textContent = "💖 Thinking of You 💖";
-                document.getElementById("char-1").textContent = "🧸";
-                document.getElementById("char-2").textContent = "💐";
-                document.getElementById("countdown").textContent = "💌 Sent with lots of good vibes 💌";
-                document.getElementById("display-message").textContent = msg || "Just wanted to remind you how awesome you are. Hope this made you smile! ✨";
-                particleEmoji = "💖";
-                borderIcons = ["💖", "💌", "🌹", "🧸", "✨", "💕", "🎀", "🍫"];
-            } else {
-                if (msg) {
-                    document.getElementById("display-message").textContent = msg;
-                }
-                startXmasCountdown();
-            }
-            fillSideBorders();
-        };
-
-        function fillSideBorders() {
-            let strip = "";
-            for (let i = 0; i < 4; i++) {
-                borderIcons.forEach(function(ic) {
-                    strip += "<span>" + ic + "</span>";
-                });
-            }
-            document.getElementById("track-left").innerHTML = strip;
-            document.getElementById("track-right").innerHTML = strip;
-        }
-
-        function startXmasCountdown() {
-            function updateTimer() {
-                let now = new Date();
-                let xmas = new Date(now.getFullYear(), 11, 25);
-                if (now > xmas) {
-                    xmas.setFullYear(now.getFullYear() + 1);
-                }
-                let diff = xmas - now;
-                let d = Math.floor(diff / (1000 * 60 * 60 * 24));
-                let h = Math.floor((diff / (1000 * 60 * 60)) % 24);
-                let m = Math.floor((diff / 1000 / 60) % 60);
-                let s = Math.floor((diff / 1000) % 60);
-                document.getElementById("countdown").textContent = d + " days, " + h + " hrs, " + m + " min, " + s + " sec before";
-            }
-            updateTimer();
-            setInterval(updateTimer, 1000);
-        }
-
-        function openGate() {
-            document.getElementById("gate-content").style.display = "none";
-            document.getElementById("gate-screen").classList.add("gate-open");
-            document.getElementById("main-card").style.display = "block";
-
-            if (typeof confetti === "function") {
-                confetti({ particleCount: 110, spread: 75, origin: { y: 0.6 } });
-            }
-
-            setInterval(function() {
-                let el = document.createElement("div");
-                el.className = "falling-item";
-                el.textContent = particleEmoji;
-                el.style.left = Math.random() * 90 + "vw";
-                el.style.animationDuration = (Math.random() * 3 + 3) + "s";
-                document.body.appendChild(el);
-                setTimeout(function() { el.remove(); }, 6000);
-            }, 400);
-
-            setTimeout(function() {
-                document.getElementById("gate-screen").style.display = "none";
-            }, 900);
-        }
-
-        function createNewLink() {
-            let name = document.getElementById("name-input").value.trim();
-            if (!name) {
-                alert("Please enter your name first!");
-                return;
-            }
-            let theme = document.getElementById("theme-select").value;
-            let msg = document.getElementById("msg-input").value.trim();
-            let url = window.location.origin + window.location.pathname + "?n=" + encodeURIComponent(name) + "&t=" + theme;
-            if (msg) {
-                url += "&m=" + encodeURIComponent(msg);
-            }
-            window.location.href = url;
-        }
-
-        function shareCurrentLink() {
-            if (navigator.share) {
-                navigator.share({
-                    title: "Special Surprise",
-                    text: document.getElementById("tease-text").textContent,
-                    url: window.location.href
-                });
-            } else {
-                navigator.clipboard.writeText(window.location.href);
-                alert("Link copied! Paste it in Messenger.");
-            }
-        }
-    </script>
-</body>
-</html>
